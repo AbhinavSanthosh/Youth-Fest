@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Positions - Citadel Residential School</title>
+    <link rel="icon" type="image/png" href="/static/favicon.png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/ui-lightness/jquery-ui.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #e8e9ea;
+        }
+        .navbar {
+            background: rgba(26, 26, 46, 0.95) !important;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.4rem;
+        }
+        .navbar-brand img {
+            transition: transform 0.3s ease;
+        }
+        .navbar-brand:hover img {
+            transform: scale(1.1);
+        }
+        .dropdown-menu {
+            background: rgba(30, 30, 46, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .dropdown-item {
+            color: #e8e9ea;
+        }
+        .dropdown-item:hover {
+            background: rgba(65, 105, 225, 0.2);
+            color: #ffffff;
+        }
+        .admin-container {
+            background: rgba(30, 30, 46, 0.9);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            margin-top: 30px;
+            margin-bottom: 30px;
+            padding: 0;
+            overflow: hidden;
+        }
+        .page-header {
+            background: linear-gradient(135deg, #4169e1 0%, #7b68ee 100%);
+            color: white;
+            border-radius: 20px 20px 0 0 !important;
+            padding: 25px 40px;
+            border: none;
+        }
+        .page-body {
+            background: rgba(30, 30, 46, 0.95);
+            padding: 40px;
+        }
+        .form-control, .form-select {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            padding: 12px 15px;
+            color: #e8e9ea;
+            transition: all 0.3s ease;
+        }
+        .form-control:focus, .form-select:focus {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: #4169e1;
+            box-shadow: 0 0 0 0.25rem rgba(65, 105, 225, 0.25);
+            color: #e8e9ea;
+        }
+        .form-control::placeholder {
+            color: rgba(232, 233, 234, 0.6);
+        }
+        .form-label {
+            color: #e8e9ea;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #4169e1 0%, #7b68ee 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 12px 30px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(65, 105, 225, 0.4);
+        }
+        .alert {
+            border-radius: 10px;
+            border: none;
+        }
+        .form-group {
+            margin-bottom: 25px;
+        }
+        .nav-link:hover {
+            color: #4169e1 !important;
+        }
+        
+        /* Select2 Dark Theme with Fixed Icons */
+        .select2-container--bootstrap-5 .select2-selection {
+            background: rgba(255, 255, 255, 0.1) !important;
+            border: 1px solid rgba(255, 255, 255, 0.2) !important;
+            border-radius: 10px !important;
+            color: #e8e9ea !important;
+            padding: 0 40px 0 45px !important;
+        }
+        .select2-container--bootstrap-5 .select2-selection--single {
+            height: 45px !important;
+        }
+        .select2-container--bootstrap-5 .select2-selection__rendered {
+            color: #e8e9ea !important;
+            line-height: 28px !important;
+            padding-left: 0 !important;
+        }
+        .select2-container--bootstrap-5 .select2-selection__arrow {
+            height: 43px !important;
+            right: 10px !important;
+            top: 1px !important;
+        }
+        .select2-dropdown {
+            background: #1a1a2e !important;
+            border: 1px solid rgba(255, 255, 255, 0.2) !important;
+            border-radius: 10px !important;
+        }
+        .select2-results__option {
+            color: #e8e9ea !important;
+        }
+        .select2-results__option--highlighted {
+            background: #4169e1 !important;
+        }
+        
+        /* Custom Icons for Form Fields */
+        .form-field-wrapper {
+            position: relative;
+        }
+        .form-field-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #4169e1;
+            z-index: 10;
+            pointer-events: none;
+        }
+        .has-icon .form-control,
+        .has-icon .select2-container--bootstrap-5 .select2-selection {
+            padding-left: 45px !important;
+        }
+        
+        /* jQuery UI Autocomplete Dark Theme */
+        .ui-autocomplete {
+            background: #1a1a2e !important;
+            border: 1px solid rgba(255, 255, 255, 0.2) !important;
+            border-radius: 10px !important;
+            color: #e8e9ea !important;
+        }
+        .ui-menu-item .ui-menu-item-wrapper {
+            color: #e8e9ea !important;
+            padding: 8px 12px;
+        }
+        .ui-menu-item .ui-menu-item-wrapper:hover,
+        .ui-menu-item .ui-menu-item-wrapper.ui-state-active {
+            background: #4169e1 !important;
+            color: white !important;
+            border: none !important;
+        }
+        
+        .house-display {
+            background: rgba(65, 105, 225, 0.2);
+            border: 1px solid rgba(65, 105, 225, 0.3);
+            border-radius: 10px;
+            padding: 12px 15px 12px 45px;
+            color: #4169e1;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <!-- Fixed Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <img src="{{ url_for('static', filename='logo.png') }}" alt="Citadel Residential School" height="40" class="me-2">
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavDropdown">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNavDropdown">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/mappings">
+                            <i class="fas fa-medal me-2"></i>Results
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle active" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-user-cog me-2"></i>Admin
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="/admin/mappings">
+                                <i class="fas fa-list me-2"></i>View Mappings
+                            </a></li>
+                            <li><a class="dropdown-item" href="/admin/studmapping">
+                                <i class="fas fa-plus-circle me-2"></i>Add Mapping
+                            </a></li>
+                            <li><a class="dropdown-item active" href="/admin/student_position">
+                                <i class="fas fa-medal me-2"></i>Student Positions
+                            </a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-md-10">
+                <div class="admin-container">
+                    <div class="page-header text-center">
+                        <h2><i class="fas fa-medal me-2"></i>Student Position & Marks</h2>
+                        <p class="mb-0">Assign positions and marks to students for events</p>
+                    </div>
+                    <div class="page-body">
+                        <!-- Alert Messages -->
+                        <div id="alertContainer"></div>
+                        
+                        <form id="positionForm">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="form-label">
+                                            <i class="fas fa-tags me-2"></i>Category
+                                        </label>
+                                        <div class="form-field-wrapper has-icon">
+                                            <i class="fas fa-tags form-field-icon"></i>
+                                            <select class="form-select" id="category" name="category" required>
+                                                <option value="">Choose category...</option>
+                                                {% for category in categories %}
+                                                <option value="{{ category.CatID }}">{{ category.CatName }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="form-label">
+                                            <i class="fas fa-calendar-alt me-2"></i>Event/Item
+                                        </label>
+                                        <div class="form-field-wrapper has-icon">
+                                            <i class="fas fa-calendar-alt form-field-icon"></i>
+                                            <select class="form-select" id="item" name="item" required>
+                                                <option value="">Choose event...</option>
+                                                {% for item in items %}
+                                                <option value="{{ item.ItemID }}">{{ item.ItemName }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="form-label">
+                                            <i class="fas fa-user me-2"></i>Student Name
+                                        </label>
+                                        <div class="form-field-wrapper has-icon">
+                                            <i class="fas fa-user form-field-icon"></i>
+                                            <input type="text" class="form-control" id="studName" name="studName" 
+                                                   placeholder="Start typing student name..." required>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="form-label">
+                                            <i class="fas fa-home me-2"></i>House (Auto-filled)
+                                        </label>
+                                        <div class="form-field-wrapper">
+                                            <i class="fas fa-home form-field-icon"></i>
+                                            <div class="house-display" id="houseDisplay">
+                                                Select a student to see their house
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label class="form-label">
+                                            <i class="fas fa-trophy me-2"></i>Position
+                                        </label>
+                                        <div class="form-field-wrapper has-icon">
+                                            <i class="fas fa-trophy form-field-icon"></i>
+                                            <select class="form-select" id="position" name="position" required>
+                                                <option value="">Select position...</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label class="form-label">
+                                            <i class="fas fa-star me-2"></i>Mark
+                                        </label>
+                                        <div class="form-field-wrapper has-icon">
+                                            <i class="fas fa-star form-field-icon"></i>
+                                            <input type="number" class="form-control" id="mark" name="mark" 
+                                                   placeholder="Enter marks (0-100)" min="0" max="100" step="0.1" required>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label class="form-label">
+                                            <i class="fas fa-award me-2"></i>Grade
+                                        </label>
+                                        <div class="form-field-wrapper has-icon">
+                                            <i class="fas fa-award form-field-icon"></i>
+                                            <select class="form-select" id="grade" name="grade" required>
+                                                <option value="">Choose grade...</option>
+                                                {% for grade in grades %}
+                                                <option value="{{ grade }}">{{ grade }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-primary w-100">
+                                        <i class="fas fa-save me-2"></i>Add Position Record
+                                        <span class="loading-spinner spinner-border spinner-border-sm ms-2 d-none"></span>
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    
+    <script>
+        $(document).ready(function() {
+            // Initialize Select2
+            $('.form-select').select2({
+                theme: 'bootstrap-5',
+                placeholder: function() {
+                    return $(this).find('option:first').text();
+                },
+                allowClear: true
+            });
+
+            // Initialize autocomplete for student names
+            $('#studName').autocomplete({
+                source: '/api/students/autocomplete',
+                minLength: 2,
+                select: function(event, ui) {
+                    $(this).val(ui.item.value);
+                    getStudentHouse(ui.item.value);
+                    return false;
+                }
+            });
+
+            // Update position dropdown when category and item are selected
+            $('#category, #item').change(function() {
+                updatePositionDropdown();
+            });
+
+            // Auto-fill house when student name is manually entered
+            $('#studName').blur(function() {
+                var studentName = $(this).val();
+                if (studentName.length > 0) {
+                    getStudentHouse(studentName);
+                }
+            });
+
+            function updatePositionDropdown() {
+                var categoryId = $('#category').val();
+                var itemId = $('#item').val();
+                
+                if (categoryId && itemId) {
+                    $.ajax({
+                        url: '/api/participants/count',
+                        method: 'GET',
+                        data: {
+                            category_id: categoryId,
+                            item_id: itemId
+                        },
+                        success: function(data) {
+                            var positionSelect = $('#position');
+                            positionSelect.empty();
+                            positionSelect.append('<option value="">Select position...</option>');
+                            
+                            for (var i = 1; i <= data.count; i++) {
+                                positionSelect.append('<option value="' + i + '">' + getPositionText(i) + '</option>');
+                            }
+                            
+                            positionSelect.trigger('change');
+                        }
+                    });
+                }
+            }
+
+            function getStudentHouse(studentName) {
+                $.ajax({
+                    url: '/api/student/house',
+                    method: 'GET',
+                    data: { name: studentName },
+                    success: function(data) {
+                        if (data.house) {
+                            $('#houseDisplay').text(data.house);
+                            $('#houseDisplay').removeClass('text-muted');
+                        } else {
+                            $('#houseDisplay').text('Student not found');
+                            $('#houseDisplay').addClass('text-muted');
+                        }
+                    }
+                });
+            }
+
+            function getPositionText(position) {
+                switch(position) {
+                    case 1: return '1st Place';
+                    case 2: return '2nd Place';
+                    case 3: return '3rd Place';
+                    default: return position + 'th Place';
+                }
+            }
+
+            // Form submission
+            $('#positionForm').on('submit', function(e) {
+                e.preventDefault();
+                
+                var submitBtn = $(this).find('button[type="submit"]');
+                var spinner = submitBtn.find('.loading-spinner');
+                var alertContainer = $('#alertContainer');
+                
+                spinner.removeClass('d-none');
+                submitBtn.prop('disabled', true);
+                alertContainer.empty();
+                
+                var formData = {
+                    category: $('#category').val(),
+                    item: $('#item').val(),
+                    studName: $('#studName').val(),
+                    position: $('#position').val(),
+                    mark: $('#mark').val(),
+                    grade: $('#grade').val()
+                };
+                
+                $.ajax({
+                    url: '/admin/student_position',
+                    method: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(formData),
+                    success: function(response) {
+                        if (response.status === 'success') {
+                            alertContainer.html(
+                                '<div class="alert alert-success alert-dismissible fade show">' +
+                                '<i class="fas fa-check-circle me-2"></i>' + response.message +
+                                '<button type="button" class="btn-close" data-bs-dismiss="alert"></button>' +
+                                '</div>'
+                            );
+                            $('#positionForm')[0].reset();
+                            $('.form-select').val(null).trigger('change');
+                            $('#houseDisplay').text('Select a student to see their house');
+                            $('#position').empty().append('<option value="">Select position...</option>');
+                        } else {
+                            alertContainer.html(
+                                '<div class="alert alert-danger alert-dismissible fade show">' +
+                                '<i class="fas fa-exclamation-triangle me-2"></i>' + response.message +
+                                '<button type="button" class="btn-close" data-bs-dismiss="alert"></button>' +
+                                '</div>'
+                            );
+                        }
+                    },
+                    error: function(xhr) {
+                        var errorMsg = 'An error occurred';
+                        if (xhr.responseJSON && xhr.responseJSON.message) {
+                            errorMsg = xhr.responseJSON.message;
+                        }
+                        alertContainer.html(
+                            '<div class="alert alert-danger alert-dismissible fade show">' +
+                            '<i class="fas fa-exclamation-triangle me-2"></i>' + errorMsg +
+                            '<button type="button" class="btn-close" data-bs-dismiss="alert"></button>' +
+                            '</div>'
+                        );
+                    },
+                    complete: function() {
+                        spinner.addClass('d-none');
+                        submitBtn.prop('disabled', false);
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Mapping - Citadel Youth Festival</title>
+    <link rel="icon" type="image/png" href="/static/favicon.png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #e8e9ea;
+        }
+        .navbar {
+            background: rgba(26, 26, 46, 0.95) !important;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.4rem;
+        }
+        .navbar-brand img {
+            transition: transform 0.3s ease;
+        }
+        .navbar-brand:hover img {
+            transform: scale(1.1);
+        }
+        .dropdown-menu {
+            background: rgba(30, 30, 46, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .dropdown-item {
+            color: #e8e9ea;
+        }
+        .dropdown-item:hover {
+            background: rgba(65, 105, 225, 0.2);
+            color: #ffffff;
+        }
+        .admin-container {
+            background: rgba(30, 30, 46, 0.9);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            margin-top: 30px;
+            margin-bottom: 30px;
+            padding: 0;
+            overflow: hidden;
+        }
+        .card-header {
+            background: linear-gradient(135deg, #4169e1 0%, #7b68ee 100%);
+            color: white;
+            border-radius: 20px 20px 0 0 !important;
+            padding: 25px;
+            border: none;
+        }
+        .card-body {
+            background: rgba(30, 30, 46, 0.95);
+            padding: 40px;
+        }
+        .form-control, .form-select {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            padding: 12px 15px;
+            color: #e8e9ea;
+            transition: all 0.3s ease;
+        }
+        .form-control:focus, .form-select:focus {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: #4169e1;
+            box-shadow: 0 0 0 0.25rem rgba(65, 105, 225, 0.25);
+            color: #e8e9ea;
+        }
+        .form-control::placeholder {
+            color: rgba(232, 233, 234, 0.6);
+        }
+        .form-select option {
+            background: #1a1a2e;
+            color: #e8e9ea;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #4169e1 0%, #7b68ee 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 12px 30px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(65, 105, 225, 0.4);
+        }
+        .form-label {
+            color: #e8e9ea;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .alert {
+            border-radius: 10px;
+            border: none;
+        }
+        .alert-success {
+            background: rgba(40, 167, 69, 0.2);
+            border: 1px solid rgba(40, 167, 69, 0.3);
+            color: #28a745;
+        }
+        .alert-danger {
+            background: rgba(220, 53, 69, 0.2);
+            border: 1px solid rgba(220, 53, 69, 0.3);
+            color: #dc3545;
+        }
+        .loading-spinner {
+            display: none;
+        }
+        .form-group {
+            margin-bottom: 25px;
+        }
+        .icon-input {
+            position: relative;
+        }
+        .icon-input i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #4169e1;
+            z-index: 10;
+        }
+        .icon-input .form-control, .icon-input .form-select {
+            padding-left: 45px;
+        }
+        .nav-link:hover {
+            color: #4169e1 !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Fixed Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <img src="{{ url_for('static', filename='logo.png') }}" alt="Citadel Youth Festival" height="40" class="me-2">
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavDropdown">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNavDropdown">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/mappings">
+                            <i class="fas fa-medal me-2"></i>Results
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle active" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-user-cog me-2"></i>Admin
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="/admin/mappings">
+                                <i class="fas fa-list me-2"></i>View Mappings
+                            </a></li>
+                            <li><a class="dropdown-item active" href="/admin/studmapping">
+                                <i class="fas fa-plus-circle me-2"></i>Add Mapping
+                            </a></li>
+                            <li><a class="dropdown-item" href="/admin/student_position">
+                                <i class="fas fa-medal me-2"></i>Student Positions
+                            </a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-md-10">
+                <div class="admin-container">
+                    <div class="card border-0 bg-transparent">
+                        <div class="card-header text-center">
+                            <h2><i class="fas fa-users-cog me-2"></i>Student Event Mapping</h2>
+                            <p class="mb-0">Assign students to festival events and categories</p>
+                        </div>
+                        <div class="card-body">
+                            <!-- Alert Messages -->
+                            <div id="alertContainer"></div>
+                            
+                            <form id="mappingForm">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label class="form-label">
+                                                <i class="fas fa-calendar-alt me-2"></i>Select Item/Event
+                                            </label>
+                                            <div class="icon-input">
+                                                <i class="fas fa-calendar-alt"></i>
+                                                <select class="form-select" id="item" name="item" required>
+                                                    <option value="">Choose an event...</option>
+                                                    {% for item in items %}
+                                                    <option value="{{ item.ItemID }}">{{ item.ItemName }}</option>
+                                                    {% endfor %}
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label class="form-label">
+                                                <i class="fas fa-tags me-2"></i>Category
+                                            </label>
+                                            <div class="icon-input">
+                                                <i class="fas fa-tags"></i>
+                                                <select class="form-select" id="category" name="category" required>
+                                                    <option value="">Choose category...</option>
+                                                    {% for category in categories %}
+                                                    <option value="{{ category.CatID }}">{{ category.CatName }}</option>
+                                                    {% endfor %}
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label class="form-label">
+                                                <i class="fas fa-id-card me-2"></i>Admission Number
+                                            </label>
+                                            <div class="icon-input">
+                                                <i class="fas fa-id-card"></i>
+                                                <input type="number" class="form-control" id="admNo" name="admNo" 
+                                                       placeholder="Enter admission number" required>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label class="form-label">
+                                                <i class="fas fa-user me-2"></i>Student Name
+                                            </label>
+                                            <div class="icon-input">
+                                                <i class="fas fa-user"></i>
+                                                <input type="text" class="form-control" id="studName" name="studName" 
+                                                       placeholder="Enter student name" required>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label class="form-label">
+                                                <i class="fas fa-home me-2"></i>House
+                                            </label>
+                                            <div class="icon-input">
+                                                <i class="fas fa-home"></i>
+                                                <select class="form-select" id="house" name="house" required>
+                                                    <option value="">Choose house...</option>
+                                                    {% for house in houses %}
+                                                    <option value="{{ house.HouseID }}">{{ house.HouseName }}</option>
+                                                    {% endfor %}
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 d-flex align-items-end">
+                                        <div class="form-group w-100">
+                                            <button type="submit" class="btn btn-primary w-100">
+                                                <span class="loading-spinner spinner-border spinner-border-sm me-2" role="status"></span>
+                                                <i class="fas fa-plus-circle me-2"></i>Add Student Mapping
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('mappingForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const submitBtn = this.querySelector('button[type="submit"]');
+            const spinner = submitBtn.querySelector('.loading-spinner');
+            const alertContainer = document.getElementById('alertContainer');
+            
+            // Show loading state
+            spinner.style.display = 'inline-block';
+            submitBtn.disabled = true;
+            
+            // Clear previous alerts
+            alertContainer.innerHTML = '';
+            
+            // Collect form data
+            const formData = {
+                item: document.getElementById('item').value,
+                category: document.getElementById('category').value,
+                admNo: parseInt(document.getElementById('admNo').value),
+                studName: document.getElementById('studName').value,
+                house: document.getElementById('house').value
+            };
+            
+            try {
+                const response = await fetch('/admin/studmapping', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                const result = await response.json();
+                
+                if (result.status === 'success') {
+                    alertContainer.innerHTML = `
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            <i class="fas fa-check-circle me-2"></i>${result.message}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    `;
+                    this.reset();
+                } else {
+                    alertContainer.innerHTML = `
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="fas fa-exclamation-triangle me-2"></i>${result.message}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                alertContainer.innerHTML = `
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="fas fa-exclamation-triangle me-2"></i>Error: ${error.message}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                `;
+            } finally {
+                // Hide loading state
+                spinner.style.display = 'none';
+                submitBtn.disabled = false;
+            }
+        });
+        
+        // Auto-dismiss alerts after 5 seconds
+        setTimeout(() => {
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(alert => {
+                const bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            });
+        }, 5000);
+    </script>
+</body>
+</html>
